@@ -2,6 +2,8 @@
 
 [繁體中文](README.md) | [English](README.en.md)
 
+一個圖文筆記本。
+
 ## 功能展示
 
 ![角色提詞庫瀏覽](docs/demo.png)

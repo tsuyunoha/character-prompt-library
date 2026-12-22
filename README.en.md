@@ -2,6 +2,8 @@
 
 [繁體中文](README.md) | [English](README.en.md)
 
+A visual notebook for text and images.
+
 ## Demo
 
 ![Browsing Character Prompt Library](docs/demo.png)
