@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>角色提詞庫</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eceef1;--panel:#fff;--ink:#1c2030;--mute:#6a7085;--line:#d3d7de;--accent:#2f48d8;--on-accent:#fff;--danger:#c0392b;--soft:#f4f5f8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--panel:#1c1f27;--ink:#e8eaf0;--mute:#98a0b3;--line:#2e3340;--accent:#8da0ff;--on-accent:#10131c;--danger:#ff8a80;--soft:#242834}}
+:root[data-theme="dark"]{--bg:#14161c;--panel:#1c1f27;--ink:#e8eaf0;--mute:#98a0b3;--line:#2e3340;--accent:#8da0ff;--on-accent:#10131c;--danger:#ff8a80;--soft:#242834}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;padding:12px;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.side,.main{background:var(--panel);border:1.5px solid var(--ink);border-radius:6px;min-height:0;display:flex;flex-direction:column}
+.side{border-color:var(--accent)}
+.side-top{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.side-top h1{font-size:17px;margin:0}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:6px 12px}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.warn{border-color:var(--danger);color:var(--danger)}
+#q{width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--soft)}
+#tag-filters{display:grid;gap:4px}.filter-tags{display:flex;flex-wrap:wrap;gap:5px;max-height:54px;overflow:hidden}.tag-chip{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:1px 8px;font-size:12px;cursor:pointer}.tag-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}#allTags{justify-self:start;border:0;background:none;color:var(--accent);font-size:12px;padding:0}
+#list{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.item{position:relative;border:1.5px solid transparent;background:none;padding:0;text-align:left;border-radius:5px}
+.pick{display:block;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;border-radius:4px}
+.fav{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(20,22,28,.6);color:#fff;font-size:16px;line-height:1;padding:0;display:grid;place-items:center}
+.fav:hover{background:rgba(20,22,28,.85)}
+.fav.on{background:var(--panel);color:#e0245e}
+.item.on{border-color:var(--accent)}
+.thumb{display:block;aspect-ratio:3/4;background:var(--soft);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb i{display:grid;place-items:center;height:100%;color:var(--mute);font-style:normal;font-size:13px}
+.nm{display:block;font-weight:700;font-size:14px;padding:4px 4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr{display:block;font-size:12px;color:var(--mute);padding:0 4px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:20px}
+.side-foot{padding:10px 12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.side-foot .btn{width:100%;font-size:13px}
+.main{overflow:auto}
+.empty{margin:auto;text-align:center;color:var(--mute);padding:24px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.head-info{display:flex;align-items:center;gap:16px;min-width:0}.head-actions{display:flex;align-items:center;gap:8px}.head-actions .btn{padding:8px 14px;border-radius:8px}.head-actions .warn{background:color-mix(in srgb,var(--danger) 8%,var(--panel))}
+.head input{border:0;border-bottom:1px solid transparent;background:none;padding:2px 0;min-width:0}
+.head input:hover,.head input:focus{border-bottom-color:var(--line);outline:none}
+#name{font-size:22px;font-weight:700;flex:1 1 200px;min-width:160px}
+#tag-row{flex:1 0 100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.role-tag{display:inline-flex;align-items:center;gap:4px;border-radius:12px;background:var(--soft);padding:1px 8px;font-size:12px}.role-tag button{border:0;background:none;padding:0 2px;color:var(--mute)}#tagInput{width:130px;border:1px solid var(--line);border-radius:4px;background:var(--soft);padding:3px 6px}
+#autoTags{white-space:nowrap}
+#series{flex:1 1 160px;color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr) minmax(0,.95fr);gap:20px;padding:18px;height:clamp(480px,calc(100vh - 110px),960px)}
+.cols>section{display:flex;flex-direction:column;min-height:0}
+.cols>section>.sh,.gal .sh{min-height:40px;flex:none}
+.cover{position:relative;flex:1;min-height:0;border:1px solid var(--line);border-radius:5px;background:var(--soft);overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.cover.none{display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:12px}
+#gals{overflow:auto}
+.gal{flex:1 0 auto;display:flex;flex-direction:column}
+.gal:last-child{margin-bottom:0}
+.gal .zone{flex:1}
+h2{font-size:15px;margin:0}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+textarea{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:5px;padding:10px 12px;resize:vertical}
+#prompt{flex:1;min-height:0;resize:none;font:18px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans TC",monospace}
+#notes{min-height:90px}
+.gal{margin-bottom:20px}
+.zone{border:1.5px dashed var(--line);border-radius:5px;padding:10px;background:var(--soft);user-select:none}
+.zone[data-active="1"]{border-color:var(--accent);border-style:solid}
+.hint{display:block;width:100%;background:none;border:0;color:var(--mute);font-size:13px;padding:6px;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:6px}
+.tile{position:relative;aspect-ratio:3/4;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--panel)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.tile button{position:absolute;top:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(20,22,28,.72);color:#fff;line-height:1;padding:0}
+.tile .cv{left:4px}.tile .rm{right:4px}
+.tile .cv.on{background:var(--accent);color:var(--on-accent)}
+.tile .tag{position:absolute;left:0;bottom:0;background:var(--accent);color:var(--on-accent);font-size:11px;padding:0 6px;border-radius:0 4px 0 0}
+.notes{padding:0 18px 18px}
+#lb{position:fixed;inset:0;background:rgba(10,12,18,.88);display:none;place-items:center;z-index:9;padding:16px}
+#lb.on{display:grid}
+#lb img{max-width:100%;max-height:100%;object-fit:contain}
+#banner{position:fixed;top:0;left:0;right:0;z-index:20;background:#b3261e;color:#fff;padding:10px 16px;font-size:14px;line-height:1.5}
+body.ro{padding-top:76px}
+#toast{max-width:min(90vw,640px);text-align:center;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:5px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#imgmenu{position:fixed;display:none;z-index:12;min-width:136px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:5px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#imgmenu.on{display:block}
+#imgmenu button{width:100%;border:0;border-radius:3px;background:none;padding:7px 12px;text-align:left}
+#imgmenu button:hover{background:var(--soft)}
+@media (max-width:900px){
+ body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:auto;height:auto}
+ html,body{height:auto}
+ .side{max-height:none}
+ #list{display:flex;overflow-x:auto;padding:10px}
+ .item{flex:0 0 96px}
+ .cols{grid-template-columns:1fr;height:auto}
+ .cols>section{display:block}
+ #prompt{height:320px;min-height:320px}
+ .cover{display:block}
+ .cover img{position:static;height:auto}
+ .cover.none{display:grid;min-height:200px}
+ #gals{overflow:visible}
+ .gal{display:block}
+ .head{grid-template-columns:1fr;padding:14px}.head-info{flex-wrap:wrap}.head-actions{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="banner" hidden></div>
+<aside class="side">
+ <div class="side-top">
+  <h1>角色提詞庫</h1>
+  <button class="btn pri" id="add">新增角色</button>
+  <input id="q" type="search" placeholder="搜尋名稱、作品或提詞">
+  <div id="tag-filters"><div class="filter-tags"></div><button id="allTags" type="button">顯示全部標籤</button></div>
+ </div>
+ <div id="list"></div>
+ <div class="side-foot"><button class="btn" id="copyAll">複製全部提詞（Markdown）</button><button class="btn" id="zipAll">下載全部（含圖片 .zip）</button><button class="btn" id="importMd" title="選擇匯出產生的 .md 檔；同層保留 images 資料夾，不用選資料夾">匯入 Markdown（選 .md）</button><button class="btn" id="openData">開啟資料夾</button></div>
+</aside>
+<main class="main" id="main"></main>
+<div id="lb"><img alt=""></div>
+<div id="imgmenu"><button id="copyImage" type="button">複製圖片</button></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+let contextImage='';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const KINDS=[['refs','參考圖','點一下選取此區後按 Ctrl+V 貼上（雙擊可選檔）'],['answers','生成圖','點一下選取此區後按 Ctrl+V 貼上（雙擊可選檔）']];
+let chars=[],cur=null,target='refs',db=null,timer=null,delArm=null,readOnly=false,selectedTags=new Set(),showAllTags=false;
+
+/* Desktop build writes to files; opening this HTML directly uses IndexedDB. */
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('char-vault',1);r.onupgradeneeded=()=>r.result.createObjectStore('chars',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const tx=(mode,fn)=>new Promise((res,rej)=>{const t=db.transaction('chars',mode),r=fn(t.objectStore('chars'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)});
+let saveTimer=null,saving=Promise.resolve(),dirty=false;
+async function doSave(){try{if(window.vault){for(const c of chars)for(const kind of ['refs','answers'])for(const image of c[kind])if(!image.file&&!image.missing)image.file=await window.vault.saveImage(image.id,image.src);await window.vault.save(chars.map(c=>({...c,refs:c.refs.map(({id,file})=>({id,file})),answers:c.answers.map(({id,file})=>({id,file}))})))}else await tx('readwrite',s=>{s.clear();chars.forEach(c=>s.put(c))})}catch(e){dirty=true;toast('儲存失敗：'+(e&&e.message?e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/,''):'請確認儲存空間'),4000)}}
+/* typing is saved after a short pause; everything else saves at once. */
+function save(){if(readOnly)return;dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,500)}
+function flushSave(){clearTimeout(saveTimer);if(readOnly)return saving;if(dirty){dirty=false;saving=saving.then(doSave)}return saving}
+const saveNow=()=>{save();return flushSave()};
+const ro=()=>{if(readOnly){toast('唯讀模式：資料讀取失敗，變更不會儲存',3000);return true}return false};
+function showBanner(m){const b=$('#banner');b.textContent='唯讀模式：'+(m||'資料讀取失敗。')+' 為避免覆蓋舊資料，所有變更都不會儲存。請按「開啟資料夾」檢查 characters.json 或 backups 資料夾，修好後重新開啟程式。';b.hidden=false;document.body.classList.add('ro')}
+const cur_=()=>chars.find(c=>c.id===cur);
+const imgOf=(c,id)=>[...c.refs,...c.answers].find(i=>i.id===id);
+
+function toast(m,ms=1800){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms)}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text)}catch(e){const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast(msg)}
+
+/* image processing: shrink to keep storage small */
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let s=c.toDataURL('image/webp',.86);if(!s.startsWith('data:image/webp'))s=c.toDataURL('image/jpeg',.88);res(s)};im.onerror=()=>rej();im.src=u})}
+async function addFiles(files,kind){const c=cur_();if(!c||ro())return;for(const f of files){try{const src=await shrink(f);const im={id:uid(),src};c[kind].push(im);if(!c.coverId)c.coverId=im.id}catch(e){toast('無法讀取這張圖片')}}await saveNow();renderGallery(kind);renderList();toast('已加入圖片')}
+
+/* sidebar */
+const isEmpty=c=>!c.name&&!c.series&&!c.prompt&&!c.refs.length&&!c.answers.length;
+const rank=c=>isEmpty(c)?0:c.fav?1:2;
+function renderList(){
+ const q=$('#q').value.trim().toLowerCase(),l=$('#list'),st=l.scrollTop;l.innerHTML='';
+ renderTagFilters();
+ chars.filter(c=>(!q||(c.name+c.series+c.prompt).toLowerCase().includes(q))&&[...selectedTags].every(t=>(c.tags||[]).includes(t))).sort((a,b)=>rank(a)-rank(b)||b.created-a.created).forEach(c=>{
+  const b=document.createElement('div');b.className='item'+(c.id===cur?' on':'');
+  const cv=imgOf(c,c.coverId);
+  b.innerHTML='<button class="pick"><span class="thumb">'+(cv?'<img alt="">':'<i>無封面</i>')+'</span><span class="nm"></span><span class="sr"></span></button><button class="fav">♡</button>';
+  if(cv)b.querySelector('img').src=cv.src;
+  b.querySelector('.nm').textContent=c.name||'未命名角色';b.querySelector('.sr').textContent=c.series||'';
+  b.querySelector('.pick').onclick=()=>{cur=c.id;delArm=null;renderList();renderDetail()};
+  const h=b.querySelector('.fav');h.textContent=c.fav?'♥':'♡';h.classList.toggle('on',!!c.fav);h.setAttribute('aria-pressed',c.fav?'true':'false');h.title=c.fav?'取消最愛':'加入最愛';
+  h.onclick=e=>{e.stopPropagation();if(ro())return;c.fav=!c.fav;saveNow();renderList()};l.append(b)});
+ if(!l.children.length)l.innerHTML='<p class="empty" style="grid-column:1/-1;margin:8px">'+(chars.length?'沒有符合的角色':'還沒有角色')+'</p>';l.scrollTop=st}
+function knownTags(){return [...new Set(chars.flatMap(c=>c.tags||[]))].sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
+function automaticTags(prompt){const fields={};for(const m of prompt.matchAll(/^\s*([^：:\r\n]{1,20})[：:]\s*(.*?)\s*$/gm))fields[m[1].trim()]=m[2].trim();const result=[];const add=value=>{value=value.trim().replace(/[。；;]+$/g,'').trim();if(value&&value!=='未知')result.push(value)};let race=fields['種族']||'';if(race){race=race.split(/[（(，,。；;]/)[0].trim();if(/未知/.test(fields['種族']))race='未知';const aliases=[[/^(天使|Angel)/i,'天使族'],[/^(惡魔|魔族|Demon)/i,'惡魔族'],[/^(人類|Human)/i,'人類'],[/^(精靈|Elf)/i,'精靈族'],[/^(龍人|龍族|Dragon)/i,'龍人族'],[/^(犬人|犬族|Wolf)/i,'犬人族'],[/^(貓人|貓族|Cat)/i,'貓人族'],[/^(史萊姆|Slime)/i,'史萊姆'],[/^(矮人|Dwarf)/i,'矮人族']];const found=aliases.find(([re])=>re.test(race));add(found?found[1]:race)}
+ const gender=fields['性別'];if(gender){const g=/女|女性|female/i.test(gender)?'女':/男|男性|male/i.test(gender)?'男':gender;add(g)}
+ for(const key of ['陣營','所屬','勢力','組織','所屬陣營','所屬勢力','所屬組織'])if(fields[key])fields[key].split(/[、，,；;]/).forEach(part=>add(part));return [...new Set(result)]}
+function renderTagFilters(){const box=$('#tag-filters .filter-tags');if(!box)return;box.innerHTML='';const tags=knownTags(),shown=showAllTags?tags:tags.slice(0,5);box.style.maxHeight=showAllTags?'none':'54px';shown.forEach(t=>{const b=document.createElement('button');b.className='tag-chip'+(selectedTags.has(t)?' on':'');b.textContent=t;b.onclick=()=>{selectedTags.has(t)?selectedTags.delete(t):selectedTags.add(t);renderList()};box.append(b)});$('#allTags').hidden=tags.length<=5;$('#allTags').textContent=showAllTags?'收合標籤':'顯示全部標籤'}
+
+/* detail */
+function renderDetail(){
+ const m=$('#main'),c=cur_();
+ if(!c){m.innerHTML='<div class="empty"><p><b>選一個角色，或新增第一個</b></p><p>每個角色可以存提詞、參考圖與 Gemini 對答案的圖。</p></div>';return}
+ c.tags=Array.isArray(c.tags)?c.tags:[];
+ m.innerHTML=`<div class="head"><div class="head-info"><input id="name" placeholder="角色名稱"><input id="series" placeholder="作品或來源"></div><div class="head-actions"><button class="btn" id="zipOne">匯出此角色（含圖片）</button><button class="btn warn" id="del">刪除角色</button></div><div id="tag-row"></div></div>
+ <div class="cols"><section><div class="sh"><h2>提詞</h2><button class="btn" id="cp">複製提詞</button></div><textarea id="prompt" spellcheck="false" placeholder="把 GPT 產生的提詞貼在這裡"></textarea></section>
+ <section><div class="sh"><h2>封面</h2></div><div class="cover none" id="cover"></div></section>
+ <section id="gals"></section></div>
+ <div class="notes"><div class="sh"><h2>備註</h2></div><textarea id="notes" placeholder="調整紀錄、對答案時發現的差異"></textarea></div>`;
+ $('#name').value=c.name;$('#series').value=c.series;$('#prompt').value=c.prompt;$('#notes').value=c.notes;
+ if(readOnly)['#name','#series','#prompt','#notes'].forEach(s=>$(s).readOnly=true);
+ const sync=()=>{c.name=$('#name').value;c.series=$('#series').value;c.prompt=$('#prompt').value;c.notes=$('#notes').value;save();const it=[...document.querySelectorAll('#list .item')].find(x=>x.classList.contains('on'));if(it){it.querySelector('.nm').textContent=c.name||'未命名角色';it.querySelector('.sr').textContent=c.series}};
+ ['#name','#series','#prompt','#notes'].forEach(s=>$(s).addEventListener('input',sync));
+ renderRoleTags();
+ $('#cp').onclick=()=>c.prompt?copy(c.prompt,'提詞已複製'):toast('提詞還是空的');
+ $('#zipOne').onclick=()=>exportZip([c]);
+ $('#del').onclick=e=>{if(ro())return;if(delArm===c.id){chars=chars.filter(x=>x.id!==c.id);saveNow();cur=null;delArm=null;renderList();renderDetail();toast('已刪除')}else{delArm=c.id;e.target.textContent='再按一次確認刪除';setTimeout(()=>{if(delArm===c.id&&$('#del')){delArm=null;$('#del').textContent='刪除角色'}},3000)}};
+ const g=$('#gals');KINDS.forEach(([k,t,h])=>{const d=document.createElement('div');d.className='gal';d.id='g-'+k;d.innerHTML=`<div class="sh"><h2>${t}</h2></div><div class="zone"><div class="tiles"></div><button class="hint">${h}</button><input type="file" accept="image/*" multiple hidden></div>`;g.append(d);
+  const z=d.querySelector('.zone'),f=d.querySelector('input');
+  z.onclick=()=>{target=k;markZone()};z.ondblclick=e=>{if(e.target.closest('.tile'))return;target=k;markZone();f.click()};
+  f.onchange=()=>{addFiles([...f.files],k);f.value=''};
+  z.ondragover=e=>{e.preventDefault();target=k;markZone()};
+  z.ondrop=e=>{e.preventDefault();addFiles([...e.dataTransfer.files].filter(x=>x.type.startsWith('image/')),k)};
+  renderGallery(k)});
+ markZone()}
+function renderRoleTags(){const c=cur_(),row=$('#tag-row');if(!c||!row)return;row.innerHTML='';c.tags.forEach(tag=>{const chip=document.createElement('span');chip.className='role-tag';const label=document.createElement('span');label.textContent=tag;label.title='點選以篩選此標籤';label.style.cursor='pointer';label.onclick=()=>{selectedTags.has(tag)?selectedTags.delete(tag):selectedTags.add(tag);renderList()};chip.append(label);const edit=document.createElement('button');edit.type='button';edit.textContent='✎';edit.title='編輯標籤名稱';edit.onclick=()=>{const input=document.createElement('input');input.value=tag;input.setAttribute('aria-label','新標籤名稱');chip.replaceChild(input,label);input.focus();const commit=()=>{if(!input.isConnected)return;const name=input.value.trim();if(name&&name!==tag){chars.forEach(x=>x.tags=(x.tags||[]).map(t=>t===tag?name:t));chars.forEach(x=>x.tags=[...new Set(x.tags)]);selectedTags=new Set([...selectedTags].map(t=>t===tag?name:t));saveNow()}renderList();renderRoleTags()};input.onkeydown=e=>{if(e.key==='Enter')commit();if(e.key==='Escape'){input.onblur=null;renderRoleTags()}};input.onblur=commit};chip.append(edit);const del=document.createElement('button');del.type='button';del.textContent='×';del.title='從所有角色刪除這個標籤';del.onclick=()=>{chars.forEach(x=>x.tags=(x.tags||[]).filter(t=>t!==tag));selectedTags.delete(tag);saveNow();renderList();renderRoleTags()};chip.append(del);row.append(chip)});const input=document.createElement('input');input.id='tagInput';input.setAttribute('list','knownTagList');input.placeholder='+ 新增標籤';input.setAttribute('aria-label','新增或選擇標籤');const list=document.createElement('datalist');list.id='knownTagList';knownTags().forEach(t=>{const o=document.createElement('option');o.value=t;list.append(o)});const add=document.createElement('button');add.type='button';add.className='btn';add.textContent='+';add.title='新增標籤';const addTag=()=>{const t=input.value.trim();if(t&&!c.tags.includes(t)){c.tags.push(t);saveNow();renderList();renderRoleTags()}input.value=''};add.onclick=addTag;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addTag()}};const auto=document.createElement('button');auto.type='button';auto.className='btn';auto.id='autoTags';auto.textContent='自動標籤';auto.title='從目前提詞中的種族、性別與陣營／所屬欄位加入標籤';auto.onclick=()=>{const tags=automaticTags(c.prompt||''),before=c.tags.length;c.tags=[...new Set([...c.tags,...tags])];const count=c.tags.length-before;if(count){saveNow();renderList();renderRoleTags()}toast(count?`已新增 ${count} 個自動標籤`:'沒有可新增的標籤（或標籤已存在）')};row.append(input,list,add,auto)}
+function markZone(){document.querySelectorAll('.zone').forEach(z=>z.dataset.active=z.parentElement.id==='g-'+target?'1':'0')}
+function renderGallery(k){
+ const c=cur_(),box=$('#g-'+k+' .tiles');if(!c||!box)return;box.innerHTML='';
+ c[k].forEach(im=>{const t=document.createElement('div');t.className='tile';
+  t.innerHTML='<img alt=""><button class="cv" title="設為封面">★</button><button class="rm" title="移除圖片">×</button>'+(c.coverId===im.id?'<span class="tag">封面</span>':'');
+  t.querySelector('img').src=im.src;t.querySelector('img').onclick=()=>{$('#lb img').src=im.src;$('#lb').classList.add('on')};
+  const cv=t.querySelector('.cv');if(c.coverId===im.id)cv.classList.add('on');
+  cv.onclick=()=>{if(ro())return;c.coverId=im.id;saveNow();renderGallery('refs');renderGallery('answers');renderList()};
+  t.querySelector('.rm').onclick=()=>{if(ro())return;c[k]=c[k].filter(x=>x.id!==im.id);if(c.coverId===im.id){const n=[...c.refs,...c.answers][0];c.coverId=n?n.id:null}saveNow();renderGallery('refs');renderGallery('answers');renderList()};
+  box.append(t)});renderCover()}
+function renderCover(){const b=$('#cover'),c=cur_();if(!b||!c)return;const cv=imgOf(c,c.coverId);b.innerHTML='';b.classList.toggle('none',!cv);if(!cv){b.textContent='尚未設定封面\n在右側圖片按 ★ 設為封面';b.style.whiteSpace='pre-line';return}b.style.whiteSpace='';const im=document.createElement('img');im.alt='';im.src=cv.src;im.onclick=()=>{$('#lb img').src=cv.src;$('#lb').classList.add('on')};b.append(im)}
+
+/* export: zip = markdown + images folder, images linked at their position */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function makeZip(files){
+ const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ for(const f of files){
+  const n=enc.encode(f.name),crc=CRC(f.data),sz=f.data.length;
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,n.length,true);h.setUint16(28,0,true);
+  parts.push(h.buffer,n,f.data);
+  const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+  cen.push(c.buffer,n);
+  off+=30+n.length+sz}
+ let cs=0;cen.forEach(b=>cs+=b.byteLength);
+ const e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
+const b64=s=>{const b=atob(s.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const ext=s=>((/^data:image\/(\w+)/.exec(s)||[])[1]||'png').replace('jpeg','jpg');
+const safe=s=>(s||'未命名').replace(/[\\/:*?"<>|()\[\]#%\s]+/g,'_').slice(0,40);
+function fence(t){let f='```';while(t.includes(f))f+='`';return f}
+async function exportZip(list){
+ const items=[...list].sort((a,b)=>a.created-b.created);
+ if(!items.length)return toast('還沒有角色');
+ toast('打包中…');
+ const files=[],md=['# '+(items.length===1?(items[0].name||'未命名角色'):'角色提詞庫')+'\n'];
+ items.forEach((c,i)=>{
+  const dir='images/'+String(i+1).padStart(2,'0')+'-'+safe(c.name);
+  const pics=(arr,pre,title)=>{if(!arr.length)return;md.push('### '+title+'\n');arr.filter(im=>!im.missing).forEach((im,j)=>{const n=dir+'/'+pre+'-'+(j+1)+'.'+ext(im.src);files.push({name:n,data:b64(im.src)});md.push('!['+title+' '+(j+1)+(c.coverId===im.id?'（封面）':'')+']('+encodeURI(n)+')\n')})};
+  md.push('## '+(c.name||'未命名角色')+(c.series?'（'+c.series+'）':'')+'\n');
+  if(c.prompt){const f=fence(c.prompt);md.push('### 提詞\n',f+'\n'+c.prompt+'\n'+f+'\n')}
+  pics(c.refs,'ref','參考圖');pics(c.answers,'answer','生成圖');
+  if(c.notes)md.push('### 備註\n',c.notes+'\n')});
+ files.unshift({name:'角色提詞庫.md',data:new TextEncoder().encode(md.join('\n'))});
+ const day=new Date().toISOString().slice(0,10);
+ try{const filename='角色提詞庫-'+(items.length===1?safe(items[0].name):'全部')+'-'+day+'.zip',blob=makeZip(files);{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}toast('已匯出')}
+ catch(e){if(!e||e.code!=='declined')toast('匯出失敗')}}
+
+/* events */
+$('#add').onclick=()=>{if(ro())return;const c={id:uid(),name:'',series:'',prompt:'',notes:'',tags:[],refs:[],answers:[],coverId:null,created:Date.now()};chars.push(c);cur=c.id;target='refs';$('#q').value='';saveNow();renderList();renderDetail();$('#name').focus()};
+$('#q').oninput=renderList;
+$('#importMd').onclick=async()=>{if(!window.vault)return toast('Markdown 匯入需使用桌面版');if(ro())return;try{const imported=await window.vault.importMarkdown();if(!imported.length)return;chars.push(...imported);cur=imported[imported.length-1].id;await saveNow();renderList();renderDetail();toast(`已匯入 ${imported.length} 個角色；來源副本已保存`)}catch(e){toast('匯入失敗，請確認 Markdown 和圖片連結')}};
+$('#openData').onclick=async()=>{if(!window.vault)return toast('資料夾需使用桌面版');const error=await window.vault.openDataFolder();if(error)toast(error)};
+const imgmenu=$('#imgmenu');
+document.addEventListener('contextmenu',e=>{const img=e.target.closest('img');if(!img){imgmenu.classList.remove('on');return}e.preventDefault();contextImage=img.currentSrc||img.src;imgmenu.style.left=e.clientX+'px';imgmenu.style.top=e.clientY+'px';imgmenu.classList.add('on');if(imgmenu.offsetLeft+imgmenu.offsetWidth>innerWidth)imgmenu.style.left=Math.max(0,innerWidth-imgmenu.offsetWidth-6)+'px';if(imgmenu.offsetTop+imgmenu.offsetHeight>innerHeight)imgmenu.style.top=Math.max(0,innerHeight-imgmenu.offsetHeight-6)+'px'});
+document.addEventListener('click',e=>{if(!imgmenu.contains(e.target))imgmenu.classList.remove('on')});
+$('#copyImage').onclick=async()=>{try{const image=new Image();image.src=contextImage;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);await window.vault.copyImage(canvas.toDataURL('image/png'));toast('圖片已複製')}catch(e){toast('圖片複製失敗')}imgmenu.classList.remove('on')};
+$('#copyAll').onclick=()=>{const t=chars.filter(c=>c.prompt).sort((a,b)=>a.created-b.created).map(c=>`## ${c.name||'未命名角色'}${c.series?'（'+c.series+'）':''}\n\n\`\`\`\n${c.prompt}\n\`\`\`\n`).join('\n');t?copy(t,'已複製全部提詞'):toast('還沒有提詞')};
+document.addEventListener('paste',e=>{if(!cur_())return;const fs=[...(e.clipboardData?e.clipboardData.items:[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(!fs.length)return;e.preventDefault();addFiles(fs,target)});
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+$('#zipAll').onclick=()=>exportZip(chars);
+$('#allTags').onclick=()=>{showAllTags=!showAllTags;renderTagFilters()};
+$('#q').addEventListener('input',renderList);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lb').classList.remove('on');imgmenu.classList.remove('on')}});
+
+(async()=>{let warn=[];
+ try{if(window.vault){const r=await window.vault.load();if(Array.isArray(r))chars=r;else{chars=r.chars||[];warn=r.warnings||[];if(r.readOnly){readOnly=true;showBanner(r.error)}}}else{db=await openDB();chars=await tx('readonly',s=>s.getAll())||[]}}catch(e){chars=[];readOnly=true;showBanner('讀取資料失敗：'+((e&&e.message)||e))}
+ if(window.vault)window.vault.onBeforeClose(async()=>{await flushSave();window.vault.flushed()});
+ window.addEventListener('beforeunload',()=>{if(dirty)flushSave()});
+ if(chars.length)cur=[...chars].sort((a,b)=>b.created-a.created)[0].id;renderList();renderDetail();
+ if(warn.length)toast(warn.join(' '),9000)})();
+</script>
+</body>
+</html>

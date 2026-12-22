@@ -1,0 +1,17 @@
+{
+  "name": "char-vault-desktop",
+  "version": "1.0.0",
+  "description": "角色提詞庫桌面程式",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "node build-release.js"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "electron": "37.10.3"
+  },
+  "allowScripts": {
+    "electron": true
+  }
+}

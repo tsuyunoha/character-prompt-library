@@ -1,0 +1,19 @@
+# Installed dependencies
+Program/node_modules/
+
+# Generated application and archives
+dist/
+out/
+Release/
+*.zip
+UserData/
+DEVELOPMENT.md
+
+# Local and temporary files
+*.log
+*.tmp
+.env
+.env.*
+Thumbs.db
+Desktop.ini
+.DS_Store
