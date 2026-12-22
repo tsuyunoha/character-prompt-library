@@ -44,5 +44,5 @@ if errorlevel 1 (
   exit /b 1
 )
 echo Build complete: ..\Release\character-prompt-library\character-prompt-library.exe
-echo Upload ZIP: ..\Release\character-prompt-library.zip
+echo Upload ZIP: ..\Release\character-prompt-library-windows-x64.zip
 pause

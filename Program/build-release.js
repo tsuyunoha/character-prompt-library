@@ -26,7 +26,7 @@ async function build() {
     }
     await fs.rename(oldUserData, userDataDir);
   }
-  for (const name of ['角色提詞庫', 'Program', '角色提詞庫.exe', '角色提詞庫.zip', '角色提詞庫-windows-x64.zip', path.join('character-prompt-library', '角色提詞庫.exe')]) {
+  for (const name of ['角色提詞庫', 'Program', '角色提詞庫.exe', '角色提詞庫.zip', '角色提詞庫-windows-x64.zip', 'character-prompt-library.zip', path.join('character-prompt-library', '角色提詞庫.exe')]) {
     await fs.rm(path.join(outputDir, name), { recursive: true, force: true });
   }
   const safeRelease = path.resolve(releaseDir) + path.sep;

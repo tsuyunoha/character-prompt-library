@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $release = [IO.Path]::GetFullPath($ReleasePath)
 $program = Join-Path $release 'Program'
 $exe = Join-Path $release 'character-prompt-library.exe'
-$zip = Join-Path (Split-Path -Parent $release) 'character-prompt-library.zip'
+$zip = Join-Path (Split-Path -Parent $release) 'character-prompt-library-windows-x64.zip'
 if (-not (Test-Path -LiteralPath (Join-Path $program 'character-prompt-library-runtime.exe') -PathType Leaf)) { throw 'Packaged Electron runtime not found in Program' }
 
 $launcherSource = @'
