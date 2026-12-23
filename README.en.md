@@ -14,7 +14,7 @@ A visual notebook for text and images.
 
 ## Download
 
-[Download Character Prompt Library](https://github.com/tsuyunoha/character-prompt-library/releases/download/v1.0.0/character-prompt-library.zip)
+[Download Character Prompt Library](https://github.com/tsuyunoha/character-prompt-library/releases/download/v1.0.0/character-prompt-library-windows-x64.zip)
 
 ## Installation
 

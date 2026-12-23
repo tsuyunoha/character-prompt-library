@@ -14,7 +14,7 @@
 
 ## 下載
 
-[下載 角色提詞庫](https://github.com/tsuyunoha/character-prompt-library/releases/download/v1.0.0/character-prompt-library.zip)
+[下載 角色提詞庫](https://github.com/tsuyunoha/character-prompt-library/releases/download/v1.0.0/character-prompt-library-windows-x64.zip)
 
 ## 安裝
 
